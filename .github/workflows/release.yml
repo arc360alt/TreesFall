@@ -1,0 +1,76 @@
+# Builds the mod and publishes a GitHub release whenever a pushed commit's
+# message is a version, e.g. a commit titled "v1.0.0" creates tag + release "v1.0.0".
+name: Release
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: write # create tags and releases with the built-in GITHUB_TOKEN
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read version from commit message
+        id: version
+        env:
+          # Passed through env, never inlined into the script, so the message can't inject shell.
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          # First line of the message, surrounding whitespace trimmed.
+          tag="${MESSAGE%%$'\n'*}"
+          tag="${tag#"${tag%%[![:space:]]*}"}"
+          tag="${tag%"${tag##*[![:space:]]}"}"
+          if [[ "$tag" =~ ^[vV][0-9]+(\.[0-9]+)*([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Releasing $tag"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "version=${tag:1}" >> "$GITHUB_OUTPUT"
+          else
+            echo "Commit message '$tag' is not a version like v1.0.0, skipping release."
+          fi
+
+      - name: Check out
+        if: steps.version.outputs.tag
+        uses: actions/checkout@v4
+
+      - name: Stop if the release already exists
+        if: steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "::error::Tag or release $TAG already exists. Use a new version number."
+            exit 1
+          fi
+
+      - name: Set up Java 25
+        if: steps.version.outputs.tag
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        if: steps.version.outputs.tag
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        if: steps.version.outputs.tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./gradlew build -Pversion="$VERSION" --no-configuration-cache
+
+      - name: Create release
+        if: steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$TAG" "build/libs/treesfall-$VERSION.jar" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes

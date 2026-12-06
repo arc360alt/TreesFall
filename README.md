@@ -24,3 +24,11 @@ The mod must be installed on the server (or in singleplayer). Clients need it to
 
 ## Credits
 Falling-tree sound: "Big Tree Fall in Forest" by Kinoton, https://freesound.org/s/494071/, released under CC0 1.0 (public domain). Trimmed and converted to mono for positional audio.
+
+## Releasing
+Push a commit whose message is a version number, such as `v1.0.0`:
+```
+git commit --allow-empty -m "v1.0.0"
+git push
+```
+GitHub Actions ([.github/workflows/release.yml](.github/workflows/release.yml)) builds the mod as version `1.0.0`, runs the game tests, and publishes a release named `v1.0.0` with tag `v1.0.0` and the jar attached. Other commit messages build nothing. Each version can only be released once.
