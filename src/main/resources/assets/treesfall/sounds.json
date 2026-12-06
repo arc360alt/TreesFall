@@ -1,0 +1,8 @@
+{
+	"tree_fall": {
+		"subtitle": "subtitles.treesfall.tree_fall",
+		"sounds": [
+			{ "name": "treesfall:tree_fall", "attenuation_distance": 32 }
+		]
+	}
+}

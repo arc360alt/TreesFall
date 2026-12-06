@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "treesfall",
+	"version": "${version}",
+	"name": "TreesFall",
+	"description": "Chop one log and the whole tree topples over with an animation and a crash, dropping its logs, leaf loot and at least one sapling.",
+	"authors": ["TreesFall contributors"],
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.treesfall.TreesFall"],
+		"modmenu": ["dev.treesfall.client.ModMenuIntegration"]
+	},
+	"mixins": ["treesfall.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*",
+		"cloth-config": "*"
+	}
+}
