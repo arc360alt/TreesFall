@@ -5,6 +5,7 @@
 	"name": "TreesFall",
 	"description": "Chop one log and the whole tree topples over with an animation and a crash, dropping its logs, leaf loot and at least one sapling.",
 	"authors": ["TreesFall contributors"],
+	"icon": "assets/treesfall/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["dev.treesfall.TreesFall"],
